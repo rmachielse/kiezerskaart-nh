@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  worker:
+    name: Cloudflare Worker (d66nh.nl)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site
+        run: scripts/build_site.sh "${GITHUB_SHA::7}"
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+      - name: Check that the new version is live
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://d66nh.nl/kiezerskaart/" | grep -q "?v=${GITHUB_SHA::7}"; then
+              echo "live"; exit 0
+            fi
+            sleep 10
+          done
+          echo "https://d66nh.nl/kiezerskaart/ does not serve this commit"; exit 1
+
+  pages-redirect:
+    # The old GitHub Pages address was shared, so it forwards to d66nh.nl, but only once that is live.
+    name: GitHub Pages redirect
+    needs: worker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Build redirect page
+        run: |
+          mkdir -p _site
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="nl">
+          <head>
+          <meta charset="utf-8">
+          <title>Kiezerskaart Noord-Holland is verhuisd</title>
+          <link rel="canonical" href="https://d66nh.nl/kiezerskaart/">
+          <meta http-equiv="refresh" content="0; url=https://d66nh.nl/kiezerskaart/">
+          <script>location.replace("https://d66nh.nl/kiezerskaart/" + location.search + location.hash);</script>
+          </head>
+          <body>
+          <p>De kiezerskaart staat nu op <a href="https://d66nh.nl/kiezerskaart/">d66nh.nl/kiezerskaart</a>.</p>
+          </body>
+          </html>
+          EOF
+          cp _site/index.html _site/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

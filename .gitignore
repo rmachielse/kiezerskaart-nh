@@ -10,3 +10,11 @@ data/raw/
 *.xlsx
 data/processed/partij_*
 data/processed/vergelijking_*
+
+# Presentaties (lokaal, niet publiceren)
+presentaties/
+
+# Cloudflare build output
+dist/
+.wrangler/
+node_modules/

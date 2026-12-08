@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "d66nh",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // Built by scripts/build_site.sh
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "d66nh.nl", "custom_domain": true },
+    { "pattern": "www.d66nh.nl", "custom_domain": true }
+  ]
+}

@@ -11,6 +11,19 @@ open kaart.html
 
 De kaart laadt `data/processed/data.js` en haalt MapLibre en de PDOK-achtergrondkaart online op.
 
+Online: **https://d66nh.nl/kiezerskaart/**
+
+## Deployment
+
+Elke push naar `main` deployt via GitHub Actions ([deploy.yml](.github/workflows/deploy.yml)) naar de Cloudflare
+Worker `d66nh` ([wrangler.jsonc](wrangler.jsonc), [worker/index.js](worker/index.js)). De statische bestanden komen uit
+`dist/`, gebouwd door `scripts/build_site.sh` (alleen publieke data, nooit `partij_*`). Daarna controleert de workflow
+of de nieuwe versie live staat, en pas dan wordt het oude adres (`rmachielse.github.io/kiezerskaart-nh`) een
+doorverwijzing naar d66nh.nl.
+
+Benodigde GitHub-secrets: `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers", met toegang tot de zone
+d66nh.nl) en `CLOUDFLARE_ACCOUNT_ID`.
+
 ## Opnieuw bouwen
 
 ```bash

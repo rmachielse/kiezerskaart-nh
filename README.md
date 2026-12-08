@@ -21,8 +21,8 @@ Worker `d66nh` ([wrangler.jsonc](wrangler.jsonc), [worker/index.js](worker/index
 of de nieuwe versie live staat, en pas dan wordt het oude adres (`rmachielse.github.io/kiezerskaart-nh`) een
 doorverwijzing naar d66nh.nl.
 
-Benodigde GitHub-secrets: `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers", met toegang tot de zone
-d66nh.nl) en `CLOUDFLARE_ACCOUNT_ID`.
+Benodigd in GitHub: secret `CLOUDFLARE_API_TOKEN` (Workers Admin op het account; Workers Routes Write, DNS Write en Zone Read op de zone
+d66nh.nl) en variabele `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Opnieuw bouwen
 

@@ -24,6 +24,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          # The action's default Wrangler (3.x) doesn't read wrangler.jsonc.
+          wranglerVersion: "4.171.1"
           command: deploy
       - name: Check that the new version is live
         run: |
